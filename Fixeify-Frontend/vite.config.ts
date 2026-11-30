@@ -13,6 +13,20 @@ export default defineConfig({
       "@/lib": path.resolve(__dirname, "src/lib"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change far less often than app code, so keep them in their own long-cached
+        // files; a deploy then only invalidates the app chunks for returning visitors
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+          state: ["@reduxjs/toolkit", "react-redux", "axios"],
+          motion: ["framer-motion"],
+          realtime: ["socket.io-client"],
+        },
+      },
+    },
+  },
   server:{
       host:"0.0.0.0",
       port:5173
