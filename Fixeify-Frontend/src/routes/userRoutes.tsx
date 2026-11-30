@@ -1,20 +1,22 @@
+import { lazy } from "react";
 import { Route } from "react-router-dom";
-import Login from "../pages/User/Login";
-import Register from "../pages/User/Register";
 import Home from "../pages/User/Home";
 import PublicRoute from "../components/ProtectedRoutes/PublicRoute";
 import UserPrivateRoute from "../components/ProtectedRoutes/UserPrivateRoute";
 import HomeRoute from "../components/ProtectedRoutes/HomeRoute";
-import Profile from "../pages/User/Profile";
-import FixeifyProForm from "../pages/User/FixeifyProForm";
-import SuccessPage from "../components/User/SuccessPage";
-import UserLocation from "../pages/User/UserLocation";
-import NearbyPros from "../pages/User/NearbyPros";
-import ProDetails from "../pages/User/ProDetails";
-import ResetPassword from "../pages/User/ResetPassword";
-import BookingForm from "../pages/User/BookingForm";
-import PaymentSuccess from "../components/User/PaymentSuccess";
-import ChatPage from "@/pages/User/ChatPage";
+
+const Login = lazy(() => import("../pages/User/Login"));
+const Register = lazy(() => import("../pages/User/Register"));
+const Profile = lazy(() => import("../pages/User/Profile"));
+const FixeifyProForm = lazy(() => import("../pages/User/FixeifyProForm"));
+const SuccessPage = lazy(() => import("../components/User/SuccessPage"));
+const UserLocation = lazy(() => import("../pages/User/UserLocation"));
+const NearbyPros = lazy(() => import("../pages/User/NearbyPros"));
+const ProDetails = lazy(() => import("../pages/User/ProDetails"));
+const ResetPassword = lazy(() => import("../pages/User/ResetPassword"));
+const BookingForm = lazy(() => import("../pages/User/BookingForm"));
+const PaymentSuccess = lazy(() => import("../components/User/PaymentSuccess"));
+const ChatPage = lazy(() => import("@/pages/User/ChatPage"));
 
 const userRoutes = (
   <>

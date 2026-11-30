@@ -1,14 +1,16 @@
+import { lazy } from "react";
 import { Route } from "react-router-dom";
-import ProDashboard from "../pages/Pro/ProDashboard";
-import ProProfile from "../pages/Pro/ProProfile";
-import ProSlotManagement from "../pages/Pro/ProSlotManagement";
 import ProPrivateRoute from "../components/ProtectedRoutes/ProPrivateRoute";
-import JobManagementPage from "@/pages/Pro/JobManagementPage";
-import ProWalletManagement from "@/pages/Pro/ProWalletManagement";
-import ProMessages from "@/pages/Pro/ProMessages";
-import ProRatingReview from "@/pages/Pro/ProRatingReview";
-import ProConflicts from "@/pages/Pro/ProConflicts";
-import ProEarnings from "@/pages/Pro/ProEarnings";
+
+const ProDashboard = lazy(() => import("../pages/Pro/ProDashboard"));
+const ProProfile = lazy(() => import("../pages/Pro/ProProfile"));
+const ProSlotManagement = lazy(() => import("../pages/Pro/ProSlotManagement"));
+const JobManagementPage = lazy(() => import("@/pages/Pro/JobManagementPage"));
+const ProWalletManagement = lazy(() => import("@/pages/Pro/ProWalletManagement"));
+const ProMessages = lazy(() => import("@/pages/Pro/ProMessages"));
+const ProRatingReview = lazy(() => import("@/pages/Pro/ProRatingReview"));
+const ProConflicts = lazy(() => import("@/pages/Pro/ProConflicts"));
+const ProEarnings = lazy(() => import("@/pages/Pro/ProEarnings"));
 
 const proRoutes = (
   <>

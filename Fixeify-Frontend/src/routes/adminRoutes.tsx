@@ -1,16 +1,18 @@
+import { lazy } from "react";
 import { Route } from "react-router-dom";
-import AdminLogin from "../pages/Admin/AdminLogin";
-import AdminDashboard from "../pages/Admin/AdminDashboard";
-import UserManagement from "../pages/Admin/AdminUserManagement";
-import AdminProManagement from "../pages/Admin/AdminProManagement";
-import AdminCategoryManagement from "../pages/Admin/AdminCategoryManagement";
-import ProProfileView from "../components/Admin/ProProfileView";
 import PublicRoute from "../components/ProtectedRoutes/PublicRoute";
 import AdminPrivateRoute from "../components/ProtectedRoutes/AdminPrivateRoute";
-import AdminBookingManagement from "@/pages/Admin/AdminBookingManagement";
-import AdminRevenueManagement from "@/pages/Admin/AdminRevenueManagement";
-import AdminReviewManagement from "@/pages/Admin/AdminReviewManagement";
-import AdminConflictManagement from "@/pages/Admin/AdminConflictManagement";
+
+const AdminLogin = lazy(() => import("../pages/Admin/AdminLogin"));
+const AdminDashboard = lazy(() => import("../pages/Admin/AdminDashboard"));
+const UserManagement = lazy(() => import("../pages/Admin/AdminUserManagement"));
+const AdminProManagement = lazy(() => import("../pages/Admin/AdminProManagement"));
+const AdminCategoryManagement = lazy(() => import("../pages/Admin/AdminCategoryManagement"));
+const ProProfileView = lazy(() => import("../components/Admin/ProProfileView"));
+const AdminBookingManagement = lazy(() => import("@/pages/Admin/AdminBookingManagement"));
+const AdminRevenueManagement = lazy(() => import("@/pages/Admin/AdminRevenueManagement"));
+const AdminReviewManagement = lazy(() => import("@/pages/Admin/AdminReviewManagement"));
+const AdminConflictManagement = lazy(() => import("@/pages/Admin/AdminConflictManagement"));
 
 const adminRoutes = (
   <>

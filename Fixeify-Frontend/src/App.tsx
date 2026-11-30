@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { refreshToken, logoutUserSync } from "./store/authSlice";
 import { AppDispatch } from "./store/store";
@@ -40,7 +40,10 @@ function App() {
 
   return (
     <Router>
-      <Routes>{allRoutes}</Routes>
+      {/* Pages other than Home are loaded on demand (see routes/) */}
+      <Suspense fallback={<Loading />}>
+        <Routes>{allRoutes}</Routes>
+      </Suspense>
     </Router>
   );
 }
