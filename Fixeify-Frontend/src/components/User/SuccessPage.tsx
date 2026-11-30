@@ -24,7 +24,7 @@ const SuccessPage = () => {
           </p>
           <div className="mb-6">
             <img
-              src="/Pro-Success-img.png" 
+              src="/images/pro-success.webp" 
               alt="Worker reviewing application"
               className="mx-auto w-full max-w-3xl" 
             />

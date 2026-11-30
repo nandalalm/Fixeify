@@ -181,7 +181,7 @@ const Register = () => {
     <div className="flex min-h-screen dark:bg-gray-900">
       <div className="hidden md:block md:w-1/2 bg-gray-100 relative dark:bg-gray-800">
         <img
-          src="/signupPic.png?height=800&width=600"
+          src="/images/signup.webp"
           alt="Technician installing ceiling light"
           className="w-full h-full object-cover"
         />

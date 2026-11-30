@@ -143,7 +143,7 @@ const AdminLogin = () => {
 
       <div className="hidden md:block md:w-1/2 bg-gray-100 relative">
         <img
-          src="/loginPic.png?height=800&width=600"
+          src="/images/login.webp"
           alt="Technician working"
           className="w-full h-full object-cover"
         />
