@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSelector, useDispatch } from "react-redux";
@@ -18,7 +18,12 @@ import ChangeLocationModal from "./ChangeLocationModal";
 import { useMessageNotifications } from "../../hooks/useMessageNotifications";
 import { useNonMessageNotifications } from "../../hooks/useNonMessageNotifications";
 
-const Navbar = () => {
+interface NavbarProps {
+  // Slide away while scrolling down, come back as soon as the user scrolls up
+  hideOnScroll?: boolean;
+}
+
+const Navbar = ({ hideOnScroll = false }: NavbarProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -45,13 +50,30 @@ const Navbar = () => {
     role: user?.role || 'user'
   });
 
+  const [isHidden, setIsHidden] = useState(false);
+  const lastScrollY = useRef(0);
+
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      const y = window.scrollY;
+      setIsScrolled(y > 50);
+      if (hideOnScroll) {
+        const delta = y - lastScrollY.current;
+        // Ignore tiny movements so the bar doesn't flicker on trackpads
+        if (y < 80) setIsHidden(false);
+        else if (delta > 6) setIsHidden(true);
+        else if (delta < -6) setIsHidden(false);
+      }
+      lastScrollY.current = y;
     };
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [hideOnScroll]);
+
+  const hasOpenMenu =
+    isMenuOpen || isDropdownOpen || isNotificationPanelOpen || isMessagePanelOpen || isChangeLocationOpen || showLogoutModal;
+  const shouldHide = hideOnScroll && isHidden && !hasOpenMenu;
 
 
   useEffect(() => {
@@ -167,12 +189,12 @@ const Navbar = () => {
   return (
     <motion.header
       initial={{ y: -50, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.2 }}
-      className={`sticky top-0 left-0 w-full z-60 transition-all duration-300 ${
+      animate={{ y: shouldHide ? "-100%" : 0, opacity: 1 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className={`sticky top-0 left-0 w-full z-60 transition-shadow duration-300 ${
         isScrolled ? "shadow-md" : "shadow-none"
       } bg-white dark:bg-gray-900`}
-      style={{ top: 0, margin: 0, padding: 0, transform: "translateY(0)" }}
+      style={{ top: 0, margin: 0, padding: 0 }}
     >
       <div className="w-full flex justify-between items-center px-3 md:px-4 lg:px-6 py-3" style={{ margin: 0 }}>
         <img
