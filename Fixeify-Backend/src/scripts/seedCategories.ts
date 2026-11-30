@@ -6,14 +6,14 @@ import { CategoryModel } from "../models/categoryModel";
 dotenv.config();
 
 const categories = [
-  { name: "Cleaning", image: "/Cleaning.png" },
-  { name: "Electrical", image: "/Electrical.png" },
-  { name: "Landscaping", image: "/Landscaping.png" },
-  { name: "Moving Help", image: "/Moving-help.png" },
-  { name: "Painting", image: "/Painting.png" },
-  { name: "Plumbing", image: "/Plumbing.png" },
-  { name: "Remodeling", image: "/Remodeling.png" },
-  { name: "Roofing", image: "/Roofing.png" },
+  { name: "Cleaning", image: "/images/categories/cleaning.webp" },
+  { name: "Electrical", image: "/images/categories/electrical.webp" },
+  { name: "Landscaping", image: "/images/categories/landscaping.webp" },
+  { name: "Moving Help", image: "/images/categories/moving-help.webp" },
+  { name: "Painting", image: "/images/categories/painting.webp" },
+  { name: "Plumbing", image: "/images/categories/plumbing.webp" },
+  { name: "Remodeling", image: "/images/categories/remodeling.webp" },
+  { name: "Roofing", image: "/images/categories/roofing.webp" },
 ];
 
 const seedCategories = async (): Promise<void> => {
