@@ -183,11 +183,13 @@ export const fetchProMonthlyRevenueSeries = async (
   return response.data;
 };
 
-export const fetchPopularCategories = async (
-  limit: number = 2
-): Promise<Array<{ id: string; name: string; image?: string; bookingCount: number }>> => {
-  const response = await api.get(`${ProBase}/popularCategories`, {
-    params: { limit },
+// Number of bookable pros within the nearby radius, keyed by category id (missing = 0)
+export const fetchNearbyCategoryCounts = async (
+  longitude: number,
+  latitude: number
+): Promise<Record<string, number>> => {
+  const response = await api.get(`${ProBase}/nearbyCategoryCounts`, {
+    params: { longitude, latitude },
   });
   return response.data;
 };
