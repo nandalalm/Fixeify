@@ -1,156 +1,168 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useLayoutEffect, useRef, useState } from "react";
+import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
-interface StepProps {
-  number: number;
-  title: string;
-  description: string;
-  image: string;
-}
-
+// Each step gets its own tint so the timeline reads as a progression, ending on green
 const steps = [
-  { number: 1, title: "Search and Find", description: "Find the service you need.", image: "/step1.jpeg" },
-  { number: 2, title: "Get matched", description: "We match you with the best service providers.", image: "/step2.png" },
-  { number: 3, title: "Review and find", description: "Review the options and find your preferred professional.", image: "/step3.png" },
-  { number: 4, title: "Book your professional", description: "Select the date and time for the service.", image: "/step4.png" },
-  { number: 5, title: "Plans Change?", description: "Cancel anytime before the professional accepts.", image: "/step5.png" },
-  { number: 6, title: "Payment", description: "Make a secure payment for the service.", image: "/step6.png" },
+  {
+    image: "/images/steps/search.svg",
+    title: "Search",
+    description: "Pick the service you need and your location. We'll show verified pros within 10 km.",
+    panel: "bg-sky-50 dark:bg-sky-400/10",
+    badge: "bg-sky-600",
+  },
+  {
+    image: "/images/steps/choose.svg",
+    title: "Choose a pro",
+    description: "Compare verified pros by rating, reviews and distance, and pick the one that suits you.",
+    panel: "bg-violet-50 dark:bg-violet-400/10",
+    badge: "bg-violet-600",
+  },
+  {
+    image: "/images/steps/book.svg",
+    title: "Book a slot",
+    description: "Choose a time that works for you. No upfront payment, and you can cancel free until the pro accepts.",
+    panel: "bg-amber-50 dark:bg-amber-400/10",
+    badge: "bg-amber-600",
+  },
+  {
+    image: "/images/steps/pay.svg",
+    title: "Pay the quote",
+    description: "Your pro sends an itemised quote for the job, and you pay it securely online with Stripe.",
+    panel: "bg-emerald-50 dark:bg-emerald-400/10",
+    badge: "bg-emerald-600",
+  },
 ];
 
-const StepCard = ({ number, title, description, image }: StepProps) => {
+// Matches md:gap-12 on the step rows, so connectors start and end at the illustration centres
+const COLUMN_GAP_PX = 48;
+
+// Faint dot grid so the tinted panels have some texture
+const dotTexture = {
+  backgroundImage: "radial-gradient(rgba(3, 43, 68, 0.09) 1px, transparent 1px)",
+  backgroundSize: "14px 14px",
+};
+
+// Curved dashed line from one step's illustration to the next, which fills in solid as the
+// visitor scrolls past it (straight and vertical on phones). Drawn in real pixels, not a
+// stretched viewBox, so the fill animation stays one continuous line.
+const Connector = ({ fromLeft }: { fromLeft: boolean }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 45%"] });
+  const pathLength = reduceMotion ? 1 : scrollYProgress;
+  const endDot = useTransform(scrollYProgress, [0.92, 1], [0, 1]);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setSize({ width: el.clientWidth, height: el.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const { width: w, height: h } = size;
+  const columnWidth = (w - COLUMN_GAP_PX) / 2;
+  const leftCentre = columnWidth / 2;
+  const rightCentre = columnWidth + COLUMN_GAP_PX + columnWidth / 2;
+  const from = fromLeft ? leftCentre : rightCentre;
+  const to = fromLeft ? rightCentre : leftCentre;
+
+  const curve = `M ${from} 0 C ${from} ${h * 0.7}, ${to} ${h * 0.3}, ${to} ${h}`;
+  const straight = `M ${w / 2} 0 L ${w / 2} ${h}`;
+
+  const background = "stroke-gray-300 dark:stroke-gray-600";
+  const fill = "stroke-[#032B44] dark:stroke-sky-400";
+
   return (
-    <Link to="#" className="h-full w-full block group">
-      <div className="flex flex-col bg-white h-full p-4 rounded-xl shadow-lg text-center w-full min-h-[300px] dark:bg-gray-800 dark:shadow-gray-700">
-        <div className="h-40 rounded-lg mb-4 overflow-hidden">
-          <img
-            src={image}
-            alt={`Step ${number}`}
-            className="h-full w-full duration-300 group-hover:scale-110 object-cover transition-transform"
+    <div ref={ref} className="relative h-14 md:h-28" aria-hidden="true">
+      {w > 0 && (
+        <>
+          <svg className="absolute inset-0 md:hidden" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+            <path d={straight} className={background} strokeWidth="2" strokeDasharray="4 7" strokeLinecap="round" fill="none" />
+            <motion.path d={straight} className={fill} strokeWidth="3" strokeLinecap="round" fill="none" style={{ pathLength }} />
+          </svg>
+          <svg className="absolute inset-0 hidden md:block" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+            <path d={curve} className={background} strokeWidth="2" strokeDasharray="4 7" strokeLinecap="round" fill="none" />
+            <motion.path d={curve} className={fill} strokeWidth="3" strokeLinecap="round" fill="none" style={{ pathLength }} />
+          </svg>
+          <motion.span
+            className="absolute bottom-0 hidden h-3.5 w-3.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-[#032B44] ring-4 ring-gray-50 md:block dark:bg-sky-400 dark:ring-gray-900"
+            style={{ left: to, opacity: reduceMotion ? 1 : endDot }}
           />
-        </div>
-        <div className="flex flex-col flex-grow">
-          <div className="text-blue-600 text-sm font-semibold dark:text-blue-400">Step {number}</div>
-          <h3 className="text-lg font-semibold dark:text-white">{title}</h3>
-          <p className="flex-grow text-gray-600 text-sm dark:text-gray-300">{description}</p>
-        </div>
-      </div>
-    </Link>
+        </>
+      )}
+    </div>
   );
 };
 
 const HowItWorks = () => {
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const [isDesktop, setIsDesktop] = useState<boolean>(false);
-
-  const infiniteSteps = [...steps, ...steps, ...steps];
-  const data = infiniteSteps; // Always use infinite data so left scroll is available on mobile too
-
-  useEffect(() => {
-    const onResize = () => {
-      // Tailwind md breakpoint ~768px
-      setIsDesktop(window.innerWidth >= 768);
-    };
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  useEffect(() => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
-
-    // Keep loop behavior on both mobile and desktop
-    const handleScroll = () => {
-      const scrollLeft = carousel.scrollLeft;
-      const scrollWidth = carousel.scrollWidth;
-      const clientWidth = carousel.clientWidth;
-      if (scrollLeft + clientWidth >= scrollWidth - 1) {
-        // Jump back near the middle block
-        const targetIndex = steps.length; // start of middle block
-        const child = carousel.children.item(targetIndex) as HTMLElement | null;
-        if (child) carousel.scrollTo({ left: child.offsetLeft, behavior: "auto" });
-      } else if (scrollLeft <= 0) {
-        // Jump forward near the middle block
-        const targetIndex = steps.length * 2 - 1; // end of middle block
-        const child = carousel.children.item(targetIndex) as HTMLElement | null;
-        if (child) carousel.scrollTo({ left: child.offsetLeft, behavior: "auto" });
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!isDesktop) return;
-      const scrollAmount = 300;
-      if (event.key === "ArrowRight") {
-        carousel.scrollBy({ left: scrollAmount, behavior: "smooth" });
-      } else if (event.key === "ArrowLeft") {
-        carousel.scrollBy({ left: -scrollAmount, behavior: "smooth" });
-      }
-    };
-
-    const handleWheel = (event: WheelEvent) => {
-      if (!isDesktop) return;
-      // Convert vertical wheel to horizontal scroll when hovering the carousel
-      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-        event.preventDefault();
-        carousel.scrollBy({ left: event.deltaY, behavior: "auto" });
-      }
-    };
-
-    // Attach scroll handler for both
-    carousel.addEventListener("scroll", handleScroll);
-
-    // Desktop-only inputs
-    if (isDesktop) {
-      document.addEventListener("keydown", handleKeyDown);
-      carousel.addEventListener("wheel", handleWheel, { passive: false });
-    }
-
-    // Position: show Step 1 (from middle block) first so content exists on the left
-    const targetIndex = steps.length; // first item of middle block is Step 1
-    const child = carousel.children.item(targetIndex) as HTMLElement | null;
-    if (child) {
-      carousel.scrollTo({ left: child.offsetLeft, behavior: "auto" });
-    }
-
-    return () => {
-      carousel.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("keydown", handleKeyDown);
-      carousel.removeEventListener("wheel", handleWheel as EventListener);
-    };
-  }, [isDesktop]);
-
   return (
-    <section className="container text-center mb-20 mx-auto px-8 py-12 dark:bg-gray-900">
-      <h2 className="text-3xl font-bold mb-8 dark:text-white">How It Works</h2>
-      <div
-        ref={carouselRef}
-        className="flex p-4 w-full overflow-x-auto overflow-y-hidden scroll-smooth scrollbar-none snap-x space-x-6"
-        style={{ touchAction: "pan-x" }}
-      >
-        {data.map((step, index) => {
-          const logicalIndex = index % steps.length;
-          const blockIndex = Math.floor(index / steps.length); // 0,1,2
-          return (
-            <div
-              key={`${step.number}-${index}`}
-              data-step-index={logicalIndex}
-              data-block-index={blockIndex}
-              className="w-[250px] lg:w-[300px] md:w-[280px] shrink-0 snap-center"
-            >
-              <StepCard {...step} />
-            </div>
-          );
-        })}
+    // overflow-x-clip: rows start slightly off to the side before sliding in
+    <section id="how-it-works" className="scroll-mt-20 overflow-x-clip bg-gray-50 dark:bg-gray-800/40">
+      <div className="container mx-auto px-4 md:px-6 pt-8 pb-12 md:pt-10 md:pb-16">
+        <div className="text-center mb-8 md:mb-10">
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-gray-900 dark:!text-white">How it works</h2>
+          <p className="mt-2 text-gray-600 dark:text-gray-400">Four steps, no surprises.</p>
+        </div>
+
+        {/* "user" skips the slide-ins for visitors who prefer reduced motion */}
+        <MotionConfig reducedMotion="user">
+          <ol className="mx-auto max-w-5xl">
+            {steps.map(({ image, title, description, panel, badge }, index) => {
+              const imageOnLeft = index % 2 === 0;
+              return (
+                <li key={title}>
+                  <div className="grid items-center gap-6 md:grid-cols-2 md:gap-12">
+                    <motion.div
+                      initial={{ opacity: 0, x: imageOnLeft ? -32 : 32 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.4 }}
+                      transition={{ duration: 0.5, ease: "easeOut" }}
+                      className={imageOnLeft ? "" : "md:order-2"}
+                    >
+                      <div
+                        className={`relative overflow-hidden rounded-2xl border border-gray-200/70 shadow-sm transition-[scale,box-shadow] duration-300 ease-out hover:scale-[1.02] hover:shadow-lg dark:border-gray-700 ${panel}`}
+                        style={dotTexture}
+                      >
+                        <img
+                          src={image}
+                          alt=""
+                          width={320}
+                          height={200}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full aspect-[16/10] object-contain p-4 md:p-6"
+                        />
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      initial={{ opacity: 0, x: imageOnLeft ? 32 : -32 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.4 }}
+                      transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
+                      className={`text-center ${imageOnLeft ? "md:text-left" : "md:order-1 md:text-right"}`}
+                    >
+                      <span className={`inline-grid h-9 w-9 place-items-center rounded-full text-sm font-semibold !text-white shadow ${badge}`}>
+                        {index + 1}
+                      </span>
+                      <h3 className="mt-3 text-xl md:text-2xl font-semibold tracking-tight text-gray-900 dark:!text-white">{title}</h3>
+                      <p className={`mt-2 max-w-md text-gray-600 dark:text-gray-400 mx-auto md:mx-0 ${imageOnLeft ? "" : "md:ml-auto"}`}>
+                        {description}
+                      </p>
+                    </motion.div>
+                  </div>
+
+                  {index < steps.length - 1 && <Connector fromLeft={imageOnLeft} />}
+                </li>
+              );
+            })}
+          </ol>
+        </MotionConfig>
       </div>
-      <style>{`
-        .scrollbar-none::-webkit-scrollbar {
-          display: none;
-        }
-        .scrollbar-none {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
     </section>
   );
 };
