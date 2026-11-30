@@ -59,6 +59,7 @@ export const MESSAGES = {
   WITHDRAWAL_REQUEST_REJECTED: "Withdrawal request rejected successfully",
   QUOTA_NOT_FOUND: "No Quota was found of that booking",
   CATEGORY_LONG_LAT_REQUIRED: "categoryId, longitude, and latitude are required",
+  LONG_LAT_REQUIRED: "longitude and latitude are required",
   ALL_FIELDS_REQUIRED: "All fields are required",
   BOOKINGID_AMOUNT_REQUIRED: "bookingId and amount are required",
   BOOKINGID_CANCELREASON_REQUIRED: "bookingId and cancelReason are required",

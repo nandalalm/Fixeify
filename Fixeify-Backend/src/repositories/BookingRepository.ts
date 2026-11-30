@@ -417,37 +417,6 @@ export class MongoBookingRepository extends BaseRepository<BookingDocument> impl
     return result.length > 0 ? result[0] : null;
   }
 
-  async getTopCategoriesByCompleted(limit: number): Promise<Array<{ categoryId: string; name: string; image?: string; bookingCount: number }>> {
-    const lim = Math.max(1, Math.min(limit || 2, 10));
-    const result = await this._model
-      .aggregate([
-        { $match: { status: "completed" } },
-        { $group: { _id: "$categoryId", bookingCount: { $sum: 1 } } },
-        { $sort: { bookingCount: -1 } },
-        { $limit: lim },
-        {
-          $lookup: {
-            from: "categories",
-            localField: "_id",
-            foreignField: "_id",
-            as: "category",
-          },
-        },
-        { $unwind: "$category" },
-        {
-          $project: {
-            categoryId: "$_id",
-            name: "$category.name",
-            image: "$category.image",
-            bookingCount: 1,
-            _id: 0,
-          },
-        },
-      ])
-      .exec();
-    return (result as Array<{ categoryId: string; name: string; image?: string; bookingCount: number }>);
-  }
-
   async getAdminRevenueMetrics(): Promise<{
     totalRevenue: number;
     monthlyRevenue: number;

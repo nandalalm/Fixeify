@@ -91,5 +91,5 @@ export interface IProService {
     totalWithdrawn: number;
   }>;
   getMonthlyRevenueSeries(proId: string, lastNMonths?: number): Promise<Array<{ year: number; month: number; revenue: number }>>;
-  getPopularCategories(limit?: number): Promise<Array<{ id: string; name: string; image?: string; bookingCount: number }>>;
+  getNearbyCategoryCounts(longitude: number, latitude: number): Promise<Record<string, number>>;
 }

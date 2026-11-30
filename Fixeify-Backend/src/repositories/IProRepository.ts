@@ -21,6 +21,7 @@ export interface IProRepository {
   deletePendingPro(id: string): Promise<void>;
   updatePendingPro(id: string, data: Partial<PendingProDocument>): Promise<PendingProDocument | null>;
   updateApprovedPro(id: string, data: Partial<ApprovedProDocument>): Promise<ApprovedProDocument | null>;
+  countNearbyProsByCategory(longitude: number, latitude: number): Promise<Record<string, number>>;
   findNearbyPros(
     categoryId: string, 
     longitude: number, 

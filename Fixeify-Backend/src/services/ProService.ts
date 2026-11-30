@@ -684,15 +684,7 @@ export class ProService implements IProService {
     return this._bookingRepository.getProMonthlyRevenueSeries(proId, lastNMonths);
   }
 
-  async getPopularCategories(
-    limit: number = 2
-  ): Promise<Array<{ id: string; name: string; image?: string; bookingCount: number }>> {
-    const top = await this._bookingRepository.getTopCategoriesByCompleted(limit);
-    return top.map((t) => ({
-      id: (t as { categoryId: unknown }).categoryId?.toString?.() ?? String((t as { categoryId: unknown }).categoryId),
-      name: t.name,
-      image: t.image,
-      bookingCount: t.bookingCount,
-    }));
+  async getNearbyCategoryCounts(longitude: number, latitude: number): Promise<Record<string, number>> {
+    return this._proRepository.countNearbyProsByCategory(longitude, latitude);
   }
 }

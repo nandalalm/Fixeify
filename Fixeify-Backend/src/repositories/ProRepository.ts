@@ -11,6 +11,10 @@ declare const console: {
   error: (message: string, error?: unknown) => void;
 };
 
+// Shared by the nearby-pros list and the per-category counts so the numbers always match
+const NEARBY_RADIUS_METERS = 10000;
+const bookableProFilter = { isBanned: false, isUnavailable: false };
+
 @injectable()
 export class MongoProRepository extends BaseRepository<PendingProDocument> implements IProRepository {
   constructor() {
@@ -144,6 +148,22 @@ export class MongoProRepository extends BaseRepository<PendingProDocument> imple
     return ApprovedProModel.findByIdAndUpdate(id, data, { new: true }).exec();
   }
 
+  async countNearbyProsByCategory(longitude: number, latitude: number): Promise<Record<string, number>> {
+    const rows = await ApprovedProModel.aggregate<{ _id: Types.ObjectId; count: number }>([
+      {
+        $geoNear: {
+          near: { type: "Point", coordinates: [longitude, latitude] },
+          distanceField: "distance",
+          maxDistance: NEARBY_RADIUS_METERS,
+          spherical: true,
+          query: bookableProFilter,
+        },
+      },
+      { $group: { _id: "$categoryId", count: { $sum: 1 } } },
+    ]);
+    return Object.fromEntries(rows.map((row) => [row._id.toString(), row.count]));
+  }
+
   async findNearbyPros(
     categoryId: string, 
     longitude: number, 
@@ -163,12 +183,11 @@ export class MongoProRepository extends BaseRepository<PendingProDocument> imple
               coordinates: [longitude, latitude],
             },
             distanceField: "distance",
-            maxDistance: 10000,
+            maxDistance: NEARBY_RADIUS_METERS,
             spherical: true,
             query: {
               categoryId: new Types.ObjectId(categoryId),
-              isBanned: false,
-              isUnavailable: false,
+              ...bookableProFilter,
             },
           },
         },

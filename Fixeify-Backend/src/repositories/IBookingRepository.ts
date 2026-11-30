@@ -55,7 +55,6 @@ export interface IBookingRepository {
     session?: ClientSession
   ): Promise<BookingConflictQueryRecord[]>;
   getTrendingService(): Promise<{ categoryId: string; name: string; bookingCount: number } | null>;
-  getTopCategoriesByCompleted(limit: number): Promise<Array<{ categoryId: string; name: string; image?: string; bookingCount: number }>>;
   getAdminRevenueMetrics(): Promise<{
     totalRevenue: number;
     monthlyRevenue: number;

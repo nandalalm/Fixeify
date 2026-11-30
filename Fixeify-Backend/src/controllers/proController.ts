@@ -104,11 +104,15 @@ export class ProController {
     }
   }
 
-  async getPopularCategories(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async getNearbyCategoryCounts(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 2;
-      const categories = await this._proService.getPopularCategories(limit);
-      res.status(HttpStatus.OK).json(categories);
+      const longitude = parseFloat(req.query.longitude as string);
+      const latitude = parseFloat(req.query.latitude as string);
+      if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) {
+        throw new HttpError(HttpStatus.BAD_REQUEST, MESSAGES.LONG_LAT_REQUIRED);
+      }
+      const counts = await this._proService.getNearbyCategoryCounts(longitude, latitude);
+      res.status(HttpStatus.OK).json(counts);
     } catch (error) {
       next(error);
     }
