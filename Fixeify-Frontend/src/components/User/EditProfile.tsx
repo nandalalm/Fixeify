@@ -11,6 +11,7 @@ import { uploadFile } from "../../api/uploadApi";
 import { LocateFixed } from "lucide-react";
 import { z } from "zod";
 import { editProfileSchema } from "../../Validation/editProfileSchema";
+import { cloudinaryResize } from "../../utils/cloudinary";
 
 
 
@@ -592,7 +593,7 @@ const EditProfile = ({ onCancel }: EditProfileProps) => {
               </div>
               <div className="mt-4">
                 <img
-                  src={formData.photo || originalData?.photo || "/placeholder.svg?height=128&width=128"}
+                  src={cloudinaryResize(formData.photo || originalData?.photo || "/placeholder.svg?height=128&width=128", 256)}
                   alt="Profile Preview"
                   className="w-24 h-24 object-cover rounded-md"
                 />

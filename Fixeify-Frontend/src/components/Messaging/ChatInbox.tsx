@@ -5,11 +5,65 @@ import { format } from "date-fns";
 import { fetchConversations, updateOnlineStatus, addIncomingMessage, updateConversationReadStatus, setConversationLastMessageStatus, updateMessageStatus, updateConversation } from "../../store/chatSlice";
 import { RotateCcw, Image as ImageIcon, User as UserIcon } from "lucide-react";
 import { getSocket, isSocketConnected } from "../../services/socket";
+import { cloudinaryResize } from "../../utils/cloudinary";
 
 interface ChatInboxProps {
   onSelectConversation: (conversationId: string) => void;
   selectedConversationId: string;
 }
+
+// Conversation avatar, defined outside ChatInbox so it isn't recreated (and the photo
+// re-downloaded) every time the inbox re-renders on a new message. Uses a small resized copy.
+const Avatar: React.FC<{ src?: string | null; alt: string; className?: string }> = ({ src, alt, className }) => {
+  const placeholder = "/placeholder-user.jpg";
+  const [displayedSrc, setDisplayedSrc] = useState<string>(placeholder);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    const url = cloudinaryResize((src || "").trim(), 96);
+    if (!url || url === displayedSrc) {
+      if (!url) setDisplayedSrc(placeholder);
+      return;
+    }
+    
+    setIsLoading(true);
+    let cancelled = false;
+    
+    const img = new Image();
+    img.onload = () => { 
+      if (!cancelled) {
+        setDisplayedSrc(url);
+        setIsLoading(false);
+      }
+    };
+    img.onerror = () => { 
+      if (!cancelled) {
+        setDisplayedSrc(placeholder);
+        setIsLoading(false);
+      }
+    };
+    img.src = url;
+    
+    return () => { 
+      cancelled = true;
+      setIsLoading(false);
+    };
+  }, [src, displayedSrc]);
+
+  const baseClassName = className || "w-10 h-10 rounded-full";
+
+  if (displayedSrc === placeholder || isLoading) {
+    return (
+      <div
+        aria-label={alt}
+        className={`${baseClassName} bg-gray-200 dark:bg-gray-700 border flex items-center justify-center text-gray-500 dark:text-gray-300`}
+      >
+        <UserIcon className="w-5 h-5" />
+      </div>
+    );
+  }
+  return <img src={displayedSrc} alt={alt} className={`${baseClassName} object-cover`} />;
+};
 
 const ChatInbox: FC<ChatInboxProps> = ({ onSelectConversation, selectedConversationId }) => {
 
@@ -102,57 +156,6 @@ const ChatInbox: FC<ChatInboxProps> = ({ onSelectConversation, selectedConversat
       socket.off("newNotification", handleNewNotification);
     };
   }, [socket, isConnected, user, role, dispatch, selectedConversationId, handleNewNotification]);
-
-  const Avatar: React.FC<{ src?: string | null; alt: string; className?: string }> = ({ src, alt, className }) => {
-    const placeholder = "/placeholder-user.jpg";
-    const [displayedSrc, setDisplayedSrc] = useState<string>(placeholder);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
-
-    useEffect(() => {
-      const url = (src || "").trim();
-      if (!url || url === displayedSrc) {
-        if (!url) setDisplayedSrc(placeholder);
-        return;
-      }
-      
-      setIsLoading(true);
-      let cancelled = false;
-      
-      const img = new Image();
-      img.onload = () => { 
-        if (!cancelled) {
-          setDisplayedSrc(url);
-          setIsLoading(false);
-        }
-      };
-      img.onerror = () => { 
-        if (!cancelled) {
-          setDisplayedSrc(placeholder);
-          setIsLoading(false);
-        }
-      };
-      img.src = url;
-      
-      return () => { 
-        cancelled = true;
-        setIsLoading(false);
-      };
-    }, [src, displayedSrc]);
-
-    const baseClassName = className || "w-10 h-10 rounded-full";
-
-    if (displayedSrc === placeholder || isLoading) {
-      return (
-        <div
-          aria-label={alt}
-          className={`${baseClassName} bg-gray-200 dark:bg-gray-700 border flex items-center justify-center text-gray-500 dark:text-gray-300`}
-        >
-          <UserIcon className="w-5 h-5" />
-        </div>
-      );
-    }
-    return <img src={displayedSrc} alt={alt} className={`${baseClassName} object-cover`} />;
-  };
 
   const formatTimestamp = (timestamp: string) => {
     return format(new Date(timestamp), "MMM d");

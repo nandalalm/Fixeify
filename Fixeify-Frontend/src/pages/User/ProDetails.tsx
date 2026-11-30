@@ -17,7 +17,41 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/store/store";
 import { fetchReviewsByPro, clearReviews } from "@/store/ratingReviewSlice";
 import { Star } from "lucide-react";
-import { getProAvailability } from "../../api/proApi"; 
+import { getProAvailability } from "../../api/proApi";
+import { cloudinaryResize } from "../../utils/cloudinary";
+
+// Review author avatar, defined outside ProDetails so it isn't recreated (and the photo
+// re-downloaded) on every render. Uses a small resized copy and falls back to an icon.
+const Avatar: React.FC<{ src?: string | null; alt: string; className?: string }> = ({ src, alt, className }) => {
+  const placeholder = "/placeholder-user.jpg";
+  const [displayedSrc, setDisplayedSrc] = useState<string>(placeholder);
+
+  useEffect(() => {
+    const url = (src || "").trim();
+    if (!url) {
+      setDisplayedSrc(placeholder);
+      return;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => { if (!cancelled) setDisplayedSrc(cloudinaryResize(url, 96)); };
+    img.onerror = () => { if (!cancelled) setDisplayedSrc(placeholder); };
+    img.src = cloudinaryResize(url, 96);
+    return () => { cancelled = true; };
+  }, [src]);
+
+  if (displayedSrc === placeholder) {
+    return (
+      <div
+        aria-label={alt}
+        className={(className || "w-10 h-10 rounded-full") + " bg-gray-200 dark:bg-gray-600 border flex items-center justify-center text-gray-500 dark:text-gray-300"}
+      >
+        <UserIcon className="w-5 h-5" />
+      </div>
+    );
+  }
+  return <img src={displayedSrc} alt={alt} className={className || "w-10 h-10 rounded-full object-cover"} />;
+};
 
 const ProDetails = () => {
   const location = useLocation();
@@ -97,38 +131,6 @@ const ProDetails = () => {
     fetchLatestAvailability();
   }, [proFromState?._id]);
 
-  // Local Avatar component for review user images: preload and fallback to icon
-  const Avatar: React.FC<{ src?: string | null; alt: string; className?: string }> = ({ src, alt, className }) => {
-    const placeholder = "/placeholder-user.jpg";
-    const [displayedSrc, setDisplayedSrc] = useState<string>(placeholder);
-
-    useEffect(() => {
-      const url = (src || "").trim();
-      if (!url) {
-        setDisplayedSrc(placeholder);
-        return;
-      }
-      let cancelled = false;
-      const img = new Image();
-      img.onload = () => { if (!cancelled) setDisplayedSrc(url); };
-      img.onerror = () => { if (!cancelled) setDisplayedSrc(placeholder); };
-      img.src = url;
-      return () => { cancelled = true; };
-    }, [src]);
-
-    if (displayedSrc === placeholder) {
-      return (
-        <div
-          aria-label={alt}
-          className={(className || "w-10 h-10 rounded-full") + " bg-gray-200 dark:bg-gray-600 border flex items-center justify-center text-gray-500 dark:text-gray-300"}
-        >
-          <UserIcon className="w-5 h-5" />
-        </div>
-      );
-    }
-    return <img src={displayedSrc} alt={alt} className={className || "w-10 h-10 rounded-full object-cover"} />;
-  };
-
   if (!pro) {
     return (
       <div className="flex flex-col min-h-screen dark:bg-gray-900">
@@ -163,14 +165,17 @@ const ProDetails = () => {
           <div className="relative h-48 mb-16">
             <div className="h-48 bg-gray-200">
               <img
-                src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80"
+                src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?ixlib=rb-4.0.3&auto=format&fit=crop&q=65&w=1400&h=400"
+                srcSet="https://images.unsplash.com/photo-1504307651254-35680f356dfd?ixlib=rb-4.0.3&auto=format&fit=crop&q=65&w=800&h=240 800w, https://images.unsplash.com/photo-1504307651254-35680f356dfd?ixlib=rb-4.0.3&auto=format&fit=crop&q=65&w=1400&h=400 1400w"
+                sizes="(min-width: 1024px) 1100px, 100vw"
+                fetchPriority="high"
                 alt="Banner"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2 top-[100%] w-32 h-32 rounded-full overflow-hidden border-4 border-white dark:border-gray-800 z-10">
               <img
-                src={pro.profilePhoto || "/placeholder.svg"}
+                src={cloudinaryResize(pro.profilePhoto || "/placeholder.svg", 320)}
                 alt={`${pro.firstName} ${pro.lastName}`}
                 className="w-full h-full object-cover"
               />

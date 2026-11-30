@@ -67,7 +67,6 @@ const BookingForm = () => {
   const [serverError, setServerError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [bookingDetails, setBookingDetails] = useState<BookingResponse | null>(null);
-  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
@@ -81,25 +80,20 @@ const BookingForm = () => {
     const fetchUserProfile = async () => {
       if (!userId) {
         setErrors({ general: "User not authenticated. Please log in." });
-        setIsLoadingProfile(false);
         return;
       }
       try {
-        setIsLoadingProfile(true);
         const response = await getUserProfile(userId);
         if (response.address) setSavedLocation(response.address);
         if (response.phoneNo) setSavedPhoneNumber(response.phoneNo);
       } catch {
         setErrors({ general: "Failed to fetch user profile." });
-      } finally {
-        setIsLoadingProfile(false);
       }
     };
     fetchUserProfile();
   }, [userId]);
 
   useEffect(() => {
-    if (isLoadingProfile) return;
 
     const loadGoogleMapsScript = () => {
       if (window.google && window.google.maps) {
@@ -165,7 +159,7 @@ const BookingForm = () => {
       const scripts = document.querySelectorAll('script[src*="maps.googleapis.com"]');
       scripts.forEach((script) => script.remove());
     };
-  }, [isLoadingProfile]);
+  }, []);
 
   useEffect(() => {
     if (bookingDetails) {
@@ -455,23 +449,7 @@ const BookingForm = () => {
           transition={{ duration: 0.3 }}
           className="w-full max-w-md"
         >
-          {isLoadingProfile ? (
-            <div className="space-y-6 animate-pulse">
-              <div>
-                <div className="h-4 w-36 bg-gray-200 dark:bg-gray-700 rounded mb-2" />
-                <div className="h-24 bg-gray-200 dark:bg-gray-700 rounded-md" />
-              </div>
-              <div>
-                <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded mb-2" />
-                <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-md" />
-              </div>
-              <div>
-                <div className="h-4 w-28 bg-gray-200 dark:bg-gray-700 rounded mb-2" />
-                <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-md" />
-              </div>
-              <div className="h-10 bg-gray-300 dark:bg-gray-600 rounded-md" />
-            </div>
-          ) : bookingDetails ? (
+          {bookingDetails ? (
             <BookingFormSuccess bookingDetails={bookingDetails} navigate={navigate} proId={proId} pro={pro} categoryId={categoryId} location={selectedLocation} />
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">

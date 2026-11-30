@@ -7,6 +7,7 @@ import { getSocket, isSocketConnected } from "../../services/socket";
 import { fetchConversationMessages, updateOnlineStatus, updateMessageStatus, addIncomingMessage, setConversationLastMessageStatus, markChatMessageNotificationsRead } from "../../store/chatSlice";
 import { sendNewMessage } from "../../api/chatApi";
 import { uploadFile } from "../../api/uploadApi";
+import { cloudinaryResize } from "../../utils/cloudinary";
 
 
 
@@ -34,10 +35,11 @@ const Avatar: FC<{ src?: string | null; alt?: string; size?: number; className?:
       return;
     }
     let cancelled = false;
+    const small = cloudinaryResize(src, 96);
     const img = new Image();
     img.onload = () => {
       if (!cancelled) {
-        setLoadedSrc(src);
+        setLoadedSrc(small);
         setErrored(false);
       }
     };
@@ -47,7 +49,7 @@ const Avatar: FC<{ src?: string | null; alt?: string; size?: number; className?:
         setErrored(true);
       }
     };
-    img.src = src;
+    img.src = small;
     return () => {
       cancelled = true;
     };

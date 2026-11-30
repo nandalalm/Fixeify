@@ -9,17 +9,59 @@ import { getUserProfile } from "@/api/userApi";
 import { updateUser } from "@/store/authSlice";
 import { SkeletonLine } from "@/components/Reuseable/Skeleton";
 import { UserProfile } from "@/interfaces/userInterface";
+import { cloudinaryResize } from "@/utils/cloudinary";
 
 interface ProfileInfoProps {
   onEdit: () => void;
   onChangePassword: () => void;
 }
 
+// Defined outside ProfileInfo so it isn't recreated (and the image re-downloaded) on every render.
+// Shows an icon until the photo has loaded, and if it fails.
+const Avatar = ({ src, alt, className }: { src?: string | null; alt: string; className?: string }) => {
+  const url = (src || "").trim();
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+    setFailed(false);
+  }, [url]);
+
+  const showImage = url && !failed;
+  return (
+    <div className="relative w-full h-full">
+      {(!showImage || !loaded) && (
+        <div
+          aria-label={alt}
+          className={(className || "w-full h-full rounded-full") + " absolute inset-0 bg-gray-200 dark:bg-gray-700 border flex items-center justify-center text-gray-500 dark:text-gray-300"}
+        >
+          <UserIcon className="w-10 h-10" />
+        </div>
+      )}
+      {showImage && (
+        <img
+          src={cloudinaryResize(url, 320)}
+          alt={alt}
+          width={128}
+          height={128}
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={className || "w-full h-full rounded-full object-cover"}
+        />
+      )}
+    </div>
+  );
+};
+
 const ProfileInfo = ({ onEdit, onChangePassword }: ProfileInfoProps) => {
   const user = useSelector((state: RootState) => state.auth.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [initialLoading, setInitialLoading] = useState<boolean>(true);
+  // The logged-in user (name, photo, ...) is already in the store, so only show the skeleton
+  // if it's missing; the refresh below then updates the page quietly in the background
+  const [initialLoading, setInitialLoading] = useState<boolean>(!user?.name);
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
   // Fetch latest profile details (e.g., updated Google photo) on mount and when user.id changes
@@ -51,43 +93,10 @@ const ProfileInfo = ({ onEdit, onChangePassword }: ProfileInfoProps) => {
     if (!user?.id) {
       setInitialLoading(false);
     } else {
-      setInitialLoading(true);
       syncLatestProfile();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
-
-  // Local Avatar component: preloads the image and falls back to an icon placeholder
-  const Avatar: React.FC<{ src?: string | null; alt: string; className?: string }> = ({ src, alt, className }) => {
-    const placeholder = "/placeholder-user.jpg";
-    const [displayedSrc, setDisplayedSrc] = useState<string>(placeholder);
-
-    useEffect(() => {
-      const url = (src || "").trim();
-      if (!url) {
-        setDisplayedSrc(placeholder);
-        return;
-      }
-      let cancelled = false;
-      const img = new Image();
-      img.onload = () => { if (!cancelled) setDisplayedSrc(url); };
-      img.onerror = () => { if (!cancelled) setDisplayedSrc(placeholder); };
-      img.src = url;
-      return () => { cancelled = true; };
-    }, [src]);
-
-    if (displayedSrc === placeholder) {
-      return (
-        <div
-          aria-label={alt}
-          className={(className || "w-full h-full rounded-full") + " bg-gray-200 dark:bg-gray-700 border flex items-center justify-center text-gray-500 dark:text-gray-300"}
-        >
-          <UserIcon className="w-10 h-10" />
-        </div>
-      );
-    }
-    return <img src={displayedSrc} alt={alt} className={className || "w-full h-full rounded-full object-cover"} />;
-  };
 
   if (!user) {
     navigate("/login");

@@ -7,6 +7,7 @@ import Navbar from "../../components/User/Navbar";
 import Footer from "../../components/User/Footer";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import { cloudinaryResize } from "../../utils/cloudinary";
 
 const ProCard = ({ pro }: { pro: IApprovedPro }) => {
 
@@ -27,8 +28,10 @@ const ProCard = ({ pro }: { pro: IApprovedPro }) => {
     <div className="flex flex-col">
       <div className="rounded-lg overflow-hidden mb-1">
         <img
-          src={pro.profilePhoto || "/placeholder.svg"}
+          src={cloudinaryResize(pro.profilePhoto || "/placeholder.svg", 640)}
           alt={`${pro.firstName} ${pro.lastName}`}
+          loading="lazy"
+          decoding="async"
           className="w-full h-48 object-cover"
         />
       </div>

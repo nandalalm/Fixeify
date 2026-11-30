@@ -22,7 +22,6 @@ const ChatPage = () => {
   const [otherUser, setOtherUser] = useState<MUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [minLoadingTime, setMinLoadingTime] = useState<boolean>(true);
 
   const currentUser = useMemo(() => ({
     id: user?.id || "",
@@ -50,28 +49,22 @@ const ChatPage = () => {
 
     setLoading(true);
     setError(null);
-    setMinLoadingTime(true);
-    
-    const minLoadingTimer = setTimeout(() => {
-      setMinLoadingTime(false);
-    }, 500);
-    
     try {
       if (!proId.match(/^[0-9a-fA-F]{24}$/)) {
         throw new Error("Invalid proId format");
       }
 
-      let pro: IApprovedPro | undefined = proFromState;
+      // The pro (when not passed in from the previous page) and the existing chat are independent,
+      // so fetch them together rather than one after the other
+      const [pro, existing] = await Promise.all([
+        proFromState ? Promise.resolve(proFromState) : fetchApprovedProById(proId),
+        dispatch(fetchExistingChat({ userId: user.id, proId, role: user.role })).unwrap(),
+      ]);
       if (!pro) {
-        pro = await fetchApprovedProById(proId);
-        if (!pro) {
-          throw new Error("Professional not found");
-        }
+        throw new Error("Professional not found");
       }
 
-      let conversation = await dispatch(
-        fetchExistingChat({ userId: user.id, proId, role: user.role })
-      ).unwrap();
+      let conversation = existing;
 
       if (!conversation) {
         conversation = await dispatch(
@@ -104,7 +97,8 @@ const ChatPage = () => {
         fetchConversationMessages({ chatId: conversation.id, page: 1, limit: 20, role: user.role })
       ).unwrap();
 
-      await dispatch(markMessagesRead({ chatId: conversation.id, userId: user.id, role: user.role }));
+      // Marking messages as read doesn't need to hold up showing the chat
+      dispatch(markMessagesRead({ chatId: conversation.id, userId: user.id, role: user.role }));
     } catch (err: unknown) {
       const errorMessage = typeof err === "string" ? err : (err as Error).message || "Failed to initialize chat";
       setError(errorMessage);
@@ -115,20 +109,17 @@ const ChatPage = () => {
         userId: user?.id,
         proId,
         role: user?.role,
-        conversationId,
       });
     } finally {
-      clearTimeout(minLoadingTimer);
       setLoading(false);
-      setMinLoadingTime(false);
     }
-  }, [conversationId, user, accessToken, proId, proFromState, dispatch, navigate]);
+  }, [user, accessToken, proId, proFromState, dispatch, navigate]);
 
   useEffect(() => {
     initializeChat();
   }, [initializeChat]);
 
-  if (loading || minLoadingTime) {
+  if (loading) {
     return (
       <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
         <Navbar />
