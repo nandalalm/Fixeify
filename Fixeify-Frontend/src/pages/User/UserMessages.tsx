@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { RootState, AppDispatch } from "../../store/store";
 import { UserRole, User } from "../../store/authSlice";
 import Navbar from "../../components/User/Navbar";
-import Footer from "../../components/User/Footer";
 import MessagingApp from "../../components/Messaging/MessasingApp";
 
 const UserMessages = () => {
@@ -56,7 +55,6 @@ const UserMessages = () => {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 };

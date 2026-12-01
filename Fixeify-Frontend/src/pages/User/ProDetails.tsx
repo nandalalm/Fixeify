@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { IApprovedPro, ILocation } from "../../interfaces/adminInterface";
 import Navbar from "../../components/User/Navbar";
-import Footer from "../../components/User/Footer";
 import { JSX, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/store/store";
@@ -138,7 +137,6 @@ const ProDetails = () => {
         <main className="flex-1 flex items-center justify-center py-8">
           <p className="text-red-500 dark:text-red-400">Professional data not found.</p>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -343,7 +341,6 @@ const ProDetails = () => {
           </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 };

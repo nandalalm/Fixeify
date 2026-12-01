@@ -8,7 +8,6 @@ import { bookingSchema } from "../../Validation/validationSchemas";
 import { createBooking, getUserProfile } from "../../api/userApi";
 import { RootState } from "../../store/store";
 import Navbar from "../../components/User/Navbar";
-import Footer from "../../components/User/Footer";
 import { IApprovedPro, ILocation, ITimeSlot } from "../../interfaces/adminInterface";
 import { BookingResponse } from "../../interfaces/bookingInterface";
 import BookingFormSecond from "./BookingFormSecond";
@@ -433,7 +432,6 @@ const BookingForm = () => {
         <main className="flex-1 flex items-center justify-center py-8">
           <p className="text-red-500 dark:text-red-400">Professional or category data not found.</p>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -591,7 +589,6 @@ const BookingForm = () => {
           )}
         </motion.div>
       </main>
-      <Footer />
     </div>
   );
 };

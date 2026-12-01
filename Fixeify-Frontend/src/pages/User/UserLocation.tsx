@@ -7,7 +7,6 @@ import { getUserProfile, updateUserProfile } from "../../api/userApi";
 import { RootState } from "../../store/store";
 import { updateUser } from "../../store/authSlice";
 import Navbar from "../../components/User/Navbar";
-import Footer from "../../components/User/Footer";
 import { ILocation } from "../../interfaces/adminInterface";
 
 const UserLocation = () => {
@@ -340,7 +339,6 @@ const UserLocation = () => {
           )}
         </motion.div>
       </main>
-      <Footer />
     </div>
   );
 };

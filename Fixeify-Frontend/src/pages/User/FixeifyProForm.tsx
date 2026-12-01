@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import { uploadFile } from "../../api/uploadApi";
 import api from "../../api/axios";
 import Navbar from "../../components/User/Navbar";
-import Footer from "../../components/User/Footer";
 import { fixeifyProFormSchema } from "../../Validation/fixeifyProFormSchema";
 import { z } from "zod";
 import { LocateFixed, Trash2 } from "lucide-react";
@@ -1226,7 +1225,6 @@ const FixeifyProForm = () => {
           )}
         </div>
       </div>
-      <Footer />
     </motion.div>
   );
 };

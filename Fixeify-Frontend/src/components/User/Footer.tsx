@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Facebook, Twitter, Instagram, Linkedin, Mail, Phone, MapPin, ChevronDown, ChevronUp } from "lucide-react";
+import { Facebook, Twitter, Instagram, Linkedin, Mail, Phone, MapPin, ChevronDown, ChevronUp, ArrowUp } from "lucide-react";
+import { getLenis } from "../../hooks/useSmoothScroll";
+
+// Glides back up with the page's smooth scrolling when it's running, otherwise the browser's own
+const scrollToTop = () => {
+  const lenis = getLenis();
+  if (lenis) lenis.scrollTo(0, { duration: 1.2 });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
 // Only these destinations exist so far; the other footer entries stay as plain text
 const workingLinks = new Set(["/#how-it-works", "/#services", "/become-pro"]);
@@ -226,19 +234,29 @@ const Footer = () => {
               </p>
             </div>
             
-            <div className="flex flex-wrap justify-center md:justify-end gap-4 text-sm">
-              <span className="text-gray-400 hover:text-white dark:text-gray-400 dark:hover:!text-white transition-colors duration-200 cursor-pointer">
-                Privacy Policy
-              </span>
-              <span className="text-gray-400 hover:text-white dark:text-gray-400 dark:hover:!text-white transition-colors duration-200 cursor-pointer">
-                Terms of Service
-              </span>
-              <span className="text-gray-400 hover:text-white dark:text-gray-400 dark:hover:!text-white transition-colors duration-200 cursor-pointer">
-                Cookie Policy
-              </span>
-              <span className="text-gray-400 hover:text-white dark:text-gray-400 dark:hover:!text-white transition-colors duration-200 cursor-pointer">
-                Accessibility
-              </span>
+            <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
+              <div className="flex flex-wrap justify-center md:justify-end gap-4 text-sm">
+                <span className="text-gray-400 hover:text-white dark:text-gray-400 dark:hover:!text-white transition-colors duration-200 cursor-pointer">
+                  Privacy Policy
+                </span>
+                <span className="text-gray-400 hover:text-white dark:text-gray-400 dark:hover:!text-white transition-colors duration-200 cursor-pointer">
+                  Terms of Service
+                </span>
+                <span className="text-gray-400 hover:text-white dark:text-gray-400 dark:hover:!text-white transition-colors duration-200 cursor-pointer">
+                  Cookie Policy
+                </span>
+                <span className="text-gray-400 hover:text-white dark:text-gray-400 dark:hover:!text-white transition-colors duration-200 cursor-pointer">
+                  Accessibility
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={scrollToTop}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-1.5 text-sm text-gray-200 hover:bg-white/10 hover:border-white/40 transition-colors dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/5"
+              >
+                <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                Back to top
+              </button>
             </div>
           </div>
         </div>
