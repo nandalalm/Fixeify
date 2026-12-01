@@ -39,6 +39,25 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Page content never gets wider than 80rem (1280px at normal size), so even on wide screens it
+   sits in the middle with breathing room on both sides. Tailwind's own container would grow to
+   96rem from 1536px up. Unlayered, so it wins over the utility layer. */
+@media (min-width: 96rem) {
+  .container {
+    max-width: 80rem;
+  }
+}
+
+/* Beyond a full HD screen (1920px), grow the root font size with the screen so text, spacing
+   and the content width (all in rem) keep the proportions they have at 1920 instead of looking
+   zoomed out. Capped at 1.5x; the rem bounds respect the visitor's own browser font size setting.
+   Breakpoints are unaffected, as media queries ignore this value. */
+@media (min-width: 1921px) {
+  html {
+    font-size: clamp(1rem, 100vw / 120, 1.5rem);
+  }
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans",

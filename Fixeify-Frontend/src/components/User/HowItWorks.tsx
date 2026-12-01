@@ -6,35 +6,37 @@ const steps = [
   {
     image: "/images/steps/search.svg",
     title: "Search",
-    description: "Pick the service you need and your location. We'll show verified pros within 10 km.",
+    description: "Tell us the service you need and where you are. We'll show verified pros within 10 km, each one reviewed by our team before they can take bookings.",
     panel: "bg-sky-50 dark:bg-sky-400/10",
     badge: "bg-sky-600",
   },
   {
     image: "/images/steps/choose.svg",
     title: "Choose a pro",
-    description: "Compare verified pros by rating, reviews and distance, and pick the one that suits you.",
+    description: "Compare pros by rating, reviews and distance. Have a question first? Chat with them in real time before you decide who to book.",
     panel: "bg-violet-50 dark:bg-violet-400/10",
     badge: "bg-violet-600",
   },
   {
     image: "/images/steps/book.svg",
     title: "Book a slot",
-    description: "Choose a time that works for you. No upfront payment, and you can cancel free until the pro accepts.",
+    description: "Pick a time slot that suits you, and it's locked so nobody else can take it. No upfront payment, and you can cancel free until the pro accepts.",
     panel: "bg-amber-50 dark:bg-amber-400/10",
     badge: "bg-amber-600",
   },
   {
     image: "/images/steps/pay.svg",
     title: "Pay the quote",
-    description: "Your pro sends an itemised quote for the job, and you pay it securely online with Stripe.",
+    description: "Your pro sends an itemised quote for the job, so you know exactly what you're paying for. Pay it securely online with Stripe, then rate their work.",
     panel: "bg-emerald-50 dark:bg-emerald-400/10",
     badge: "bg-emerald-600",
   },
 ];
 
-// Matches md:gap-12 on the step rows, so connectors start and end at the illustration centres
-const COLUMN_GAP_PX = 48;
+// Match md:gap-12 and md:max-w-[30rem] on the step rows, so connectors start and end at the
+// illustration centres. In rem because the whole UI scales up on very wide screens.
+const COLUMN_GAP_REM = 3;
+const IMAGE_MAX_REM = 30;
 
 // Faint dot grid so the tinted panels have some texture
 const dotTexture = {
@@ -47,7 +49,7 @@ const dotTexture = {
 // stretched viewBox, so the fill animation stays one continuous line.
 const Connector = ({ fromLeft }: { fromLeft: boolean }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [size, setSize] = useState({ width: 0, height: 0, rem: 16, lg: false });
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 45%"] });
   const pathLength = reduceMotion ? 1 : scrollYProgress;
@@ -56,17 +58,25 @@ const Connector = ({ fromLeft }: { fromLeft: boolean }) => {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const measure = () => setSize({ width: el.clientWidth, height: el.clientHeight });
+    const measure = () =>
+      setSize({
+        width: el.clientWidth,
+        height: el.clientHeight,
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
+        lg: window.matchMedia("(min-width: 64rem)").matches,
+      });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const { width: w, height: h } = size;
-  const columnWidth = (w - COLUMN_GAP_PX) / 2;
-  const leftCentre = columnWidth / 2;
-  const rightCentre = columnWidth + COLUMN_GAP_PX + columnWidth / 2;
+  const { width: w, height: h, rem, lg } = size;
+  // Illustrations sit against the outer edges, so the line spans the full width between them
+  // From lg up the illustration column is a fixed 30rem; below that it is half the row, capped
+  const imageWidth = lg ? IMAGE_MAX_REM * rem : Math.min((w - COLUMN_GAP_REM * rem) / 2, IMAGE_MAX_REM * rem);
+  const leftCentre = imageWidth / 2;
+  const rightCentre = w - imageWidth / 2;
   const from = fromLeft ? leftCentre : rightCentre;
   const to = fromLeft ? rightCentre : leftCentre;
 
@@ -110,18 +120,20 @@ const HowItWorks = () => {
 
         {/* "user" skips the slide-ins for visitors who prefer reduced motion */}
         <MotionConfig reducedMotion="user">
-          <ol className="mx-auto max-w-5xl">
+          {/* Same width as the other home sections. On large screens the illustration keeps a fixed
+              width at the outer edge and the text sits right beside it, so descriptions fit on one line */}
+          <ol>
             {steps.map(({ image, title, description, panel, badge }, index) => {
               const imageOnLeft = index % 2 === 0;
               return (
                 <li key={title}>
-                  <div className="grid items-center gap-6 md:grid-cols-2 md:gap-12">
+                  <div className={`grid items-center gap-6 md:grid-cols-2 md:gap-12 lg:gap-16 ${imageOnLeft ? "lg:grid-cols-[30rem_1fr]" : "lg:grid-cols-[1fr_30rem]"}`}>
                     <motion.div
                       initial={{ opacity: 0, x: imageOnLeft ? -32 : 32 }}
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true, amount: 0.4 }}
                       transition={{ duration: 0.5, ease: "easeOut" }}
-                      className={imageOnLeft ? "" : "md:order-2"}
+                      className={`w-full md:max-w-[30rem] ${imageOnLeft ? "md:justify-self-start" : "md:order-2 md:justify-self-end"}`}
                     >
                       <div
                         className={`relative overflow-hidden rounded-2xl border border-gray-200/70 shadow-sm transition-[scale,box-shadow] duration-300 ease-out hover:scale-[1.02] hover:shadow-lg dark:border-gray-700 ${panel}`}
@@ -144,13 +156,13 @@ const HowItWorks = () => {
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true, amount: 0.4 }}
                       transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-                      className={`text-center ${imageOnLeft ? "md:text-left" : "md:order-1 md:text-right"}`}
+                      className={`text-center md:w-full md:max-w-md md:justify-self-center lg:max-w-none ${imageOnLeft ? "md:text-left" : "md:order-1 md:text-right"}`}
                     >
                       <span className={`inline-grid h-9 w-9 place-items-center rounded-full text-sm font-semibold !text-white shadow ${badge}`}>
                         {index + 1}
                       </span>
                       <h3 className="mt-3 text-xl md:text-2xl font-semibold tracking-tight text-gray-900 dark:!text-white">{title}</h3>
-                      <p className={`mt-2 max-w-md text-gray-600 dark:text-gray-400 mx-auto md:mx-0 ${imageOnLeft ? "" : "md:ml-auto"}`}>
+                      <p className={`mt-2 max-w-md lg:max-w-xl text-gray-600 dark:text-gray-400 mx-auto md:mx-0 ${imageOnLeft ? "" : "md:ml-auto"}`}>
                         {description}
                       </p>
                     </motion.div>

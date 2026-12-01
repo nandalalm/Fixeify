@@ -182,7 +182,7 @@ const VERIFIED_STORY = [PRO_NAME.length * 85 + 300, 900, 2600, 450];
 const BADGE_STEP = 2;
 
 // The Verified and Chat snippets sit side by side, so they share a height
-const SNIPPET_MIN_HEIGHT = "min-h-[140px]";
+const SNIPPET_MIN_HEIGHT = "min-h-[8.75rem]";
 
 const VerifiedPreview = () => {
   const { ref, step, reduceMotion } = useStoryLoop(VERIFIED_STORY);
@@ -267,7 +267,7 @@ const ChatPreview = () => {
           <Wrench className="h-3.5 w-3.5" />
         </div>
         <span className="text-xs font-medium text-gray-900 dark:text-gray-100">Electrician</span>
-        <span className="ml-auto flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400">
+        <span className="ml-auto flex items-center gap-1 text-[0.6875rem] text-emerald-600 dark:text-emerald-400">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online
         </span>
       </div>
@@ -359,16 +359,16 @@ const QuotePreview = () => {
 
       {/* Circular rubber stamp over the receipt's empty middle, so it adds no height */}
       <motion.div
-        className="pointer-events-none absolute left-1/2 top-1/2 grid h-[76px] w-[76px] place-items-center rounded-full border-[3px] border-emerald-500 bg-white/80 text-emerald-600 dark:bg-gray-900/80 dark:text-emerald-400"
+        className="pointer-events-none absolute left-1/2 top-1/2 grid h-[4.75rem] w-[4.75rem] place-items-center rounded-full border-[3px] border-emerald-500 bg-white/80 text-emerald-600 dark:bg-gray-900/80 dark:text-emerald-400"
         style={{ x: "-50%", y: "-50%" }}
         initial={false}
         animate={stamped ? { opacity: 1, scale: 1, rotate: -14 } : { opacity: 0, scale: 1.8, rotate: -24 }}
         transition={stamped ? { type: "spring", stiffness: 520, damping: 20 } : { duration: 0.25 }}
       >
-        <div className="grid h-[62px] w-[62px] place-items-center rounded-full border border-dashed border-emerald-500/70 text-center leading-none">
+        <div className="grid h-[3.875rem] w-[3.875rem] place-items-center rounded-full border border-dashed border-emerald-500/70 text-center leading-none">
           <span>
             <span className="block text-base font-extrabold tracking-widest">PAID</span>
-            <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-wide">via Stripe</span>
+            <span className="mt-0.5 block text-[0.5625rem] font-semibold uppercase tracking-wide">via Stripe</span>
           </span>
         </div>
       </motion.div>
