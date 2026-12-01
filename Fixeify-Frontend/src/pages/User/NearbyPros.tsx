@@ -1,15 +1,22 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, type MouseEvent } from "react";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { getNearbyPros } from "../../api/userApi";
 import { IApprovedPro, ILocation } from "../../interfaces/adminInterface";
 import { ArrowLeft, Star, Filter } from "lucide-react";
 import Navbar from "../../components/User/Navbar";
-import Footer from "../../components/User/Footer";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { cloudinaryResize } from "../../utils/cloudinary";
 
 const ProCard = ({ pro }: { pro: IApprovedPro }) => {
+  const navigate = useNavigate();
+  const detailsState = { pro, categoryId: pro.category.id, location: pro.location };
+
+  // The whole card opens the pro's details; the View and Chat links still handle their own clicks
+  const openDetails = (e: MouseEvent) => {
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    navigate(`/pro-details/${pro._id}`, { state: detailsState });
+  };
 
   const renderStars = (rating: number) => {
     return Array.from({ length: 5 }, (_, index) => (
@@ -25,14 +32,14 @@ const ProCard = ({ pro }: { pro: IApprovedPro }) => {
   };
 
   return (
-    <div className="flex flex-col">
+    <div onClick={openDetails} className="group flex flex-col cursor-pointer">
       <div className="rounded-lg overflow-hidden mb-1">
         <img
           src={cloudinaryResize(pro.profilePhoto || "/placeholder.svg", 640)}
           alt={`${pro.firstName} ${pro.lastName}`}
           loading="lazy"
           decoding="async"
-          className="w-full h-48 object-cover"
+          className="w-full h-48 object-cover transition-[scale] duration-300 ease-out group-hover:scale-[1.03]"
         />
       </div>
       <h3 className="font-medium text-lg text-gray-900 dark:text-white">
@@ -56,14 +63,14 @@ const ProCard = ({ pro }: { pro: IApprovedPro }) => {
       <div className="flex gap-2 mt-auto">
         <Link
           to={`/pro-details/${pro._id}`}
-          state={{ pro, categoryId: pro.category.id, location: pro.location }}
+          state={detailsState}
           className="flex-1 bg-[#032B44] text-white py-2 px-6 rounded-md hover:bg-[#054869] transition-colors dark:bg-gray-300 dark:text-gray-800 dark:hover:bg-gray-500 dark:hover:!text-white flex items-center justify-center gap-2 text-sm"
         >
           View
         </Link>
         <Link
           to={`/chat/${pro._id}`}
-          state={{ pro, categoryId: pro.category.id, location: pro.location }}
+          state={detailsState}
           className="flex-1 bg-white dark:bg-gray-800 border border-[#032B44] text-[#032B44] hover:bg-[#032B44] hover:text-white hover:border-white dark:text-gray-200 dark:border-gray-600 py-2 px-6 rounded-md dark:hover:bg-gray-700 transition-colors flex items-center justify-center gap-2 text-sm"
         >
           Chat
@@ -472,7 +479,6 @@ const NearbyPros = () => {
           )}
         </section>
       </main>
-      <Footer />
     </div>
   );
 };
