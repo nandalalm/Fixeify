@@ -12,9 +12,102 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     />
     <title>Fixeify</title>
+    <script>
+      // Apply the saved theme before anything paints, so dark-mode visitors never see a white flash
+      try {
+        var theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
+        document.documentElement.className = theme;
+      } catch (e) {}
+      // On the home page, start downloading the hero photo while the app's code is still loading
+      if (location.pathname === "/" || location.pathname === "/home") {
+        var hero = document.createElement("link");
+        hero.rel = "preload";
+        hero.as = "image";
+        hero.setAttribute("imagesrcset", "/images/hero-768.webp 768w, /images/hero-1280.webp 1280w, /images/hero-1833.webp 1833w");
+        hero.setAttribute("imagesizes", "100vw");
+        hero.setAttribute("fetchpriority", "high");
+        document.head.appendChild(hero);
+      }
+    </script>
+    <style>
+      /* Splash shown from the very first frame (here) and while the app checks your login
+         (components/Loader/Loading.tsx reuses these classes), so loading reads as one moment */
+      .app-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        background: #ffffff;
+        z-index: 9999;
+        /* Only appears if loading takes a moment, so fast loads don't flash it */
+        opacity: 0;
+        animation: app-splash-in 0.3s ease-out 0.15s forwards;
+      }
+      .dark .app-splash {
+        background: #111827;
+      }
+      .app-splash__logo {
+        height: 44px;
+        width: auto;
+      }
+      .dark .app-splash__logo {
+        filter: invert(1);
+      }
+      .app-splash__bar {
+        position: relative;
+        width: 120px;
+        height: 3px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(3, 43, 68, 0.1);
+      }
+      .dark .app-splash__bar {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .app-splash__bar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: 999px;
+        background: #032b44;
+        animation: app-splash-bar 1.1s ease-in-out infinite;
+      }
+      .dark .app-splash__bar::after {
+        background: #7dd3fc;
+      }
+      @keyframes app-splash-in {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes app-splash-bar {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(250%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .app-splash,
+        .app-splash__bar::after {
+          animation: none;
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="app-splash" aria-label="Loading Fixeify" role="status">
+        <img class="app-splash__logo" src="/logo.png" alt="Fixeify" />
+        <div class="app-splash__bar"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

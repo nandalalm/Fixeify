@@ -8,6 +8,13 @@ import { RootState } from "../../store/store";
 import { updateUser } from "../../store/authSlice";
 import { ILocation } from "../../interfaces/adminInterface";
 import ChangeLocationModal from "./ChangeLocationModal";
+import { motion, MotionConfig, type Variants } from "framer-motion";
+
+// Each hero line fades up into place; the parent staggers them about 0.1s apart
+const heroItem: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
+};
 
 interface Category {
   id: string;
@@ -86,6 +93,14 @@ const Hero = () => {
   const [locationText, setLocationText] = useState(savedLocation?.address ?? "");
   const [selectedLocation, setSelectedLocation] = useState<ILocation | null>(savedLocation);
   const [formError, setFormError] = useState<string | null>(null);
+  const [heroLoaded, setHeroLoaded] = useState(false);
+  const heroImgRef = useRef<HTMLImageElement | null>(null);
+
+  // If the photo was already cached (e.g. preloaded from index.html) it may finish before React
+  // attaches onLoad, so check once on mount too
+  useEffect(() => {
+    if (heroImgRef.current?.complete) setHeroLoaded(true);
+  }, []);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
 
   // Pick up a location saved elsewhere (the phone location dialog or the navbar's)
@@ -240,27 +255,41 @@ const Hero = () => {
 
   return (
     // Fill the screen below the 64px navbar so no white strip shows under the hero
-    <section className="relative min-h-[calc(100svh-64px)] flex items-center bg-gray-900 overflow-hidden">
-      <img
+    <MotionConfig reducedMotion="user">
+    <section className="relative min-h-[calc(100svh-64px)] flex items-center bg-neutral-900 overflow-hidden">
+      {/* The photo fades in once it has loaded, settling from a slight zoom */}
+      <motion.img
         src="/images/hero-1280.webp"
         srcSet="/images/hero-768.webp 768w, /images/hero-1280.webp 1280w, /images/hero-1833.webp 1833w"
         sizes="100vw"
         alt=""
         fetchPriority="high"
         decoding="async"
+        ref={heroImgRef}
+        onLoad={() => setHeroLoaded(true)}
+        onError={() => setHeroLoaded(true)}
+        initial={{ opacity: 0, scale: 1.08 }}
+        animate={heroLoaded ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.08 }}
+        transition={{ opacity: { duration: 0.7, ease: "easeOut" }, scale: { duration: 1.6, ease: [0.22, 1, 0.36, 1] } }}
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="absolute inset-0 bg-black/25" aria-hidden="true" />
 
-      <div className="relative z-10 w-full max-w-3xl mx-auto px-4 py-16 text-center [text-shadow:0_2px_16px_rgba(0,0,0,0.55)]">
-        <h1 className="text-3xl md:text-[3.25rem] font-semibold text-white dark:!text-white leading-[1.1] tracking-[-0.02em] text-balance mb-4">
+      {/* Headline, subtitle, search and trust row rise into place one after another */}
+      <motion.div
+        initial="hidden"
+        animate="show"
+        variants={{ show: { transition: { staggerChildren: 0.1, delayChildren: 0.15 } } }}
+        className="relative z-10 w-full max-w-3xl mx-auto px-4 py-16 text-center [text-shadow:0_2px_16px_rgba(0,0,0,0.55)]"
+      >
+        <motion.h1 variants={heroItem} className="text-3xl md:text-[3.25rem] font-semibold text-white dark:!text-white leading-[1.1] tracking-[-0.02em] text-balance mb-4">
           Trusted professionals, booked in minutes
-        </h1>
-        <p className="text-base md:text-lg text-gray-200 max-w-xl mx-auto mb-8">
+        </motion.h1>
+        <motion.p variants={heroItem} className="text-base md:text-lg text-gray-200 max-w-xl mx-auto mb-8">
           Electricians, plumbers, cleaners and more, at a time that suits you.
-        </p>
+        </motion.p>
 
-        <form onSubmit={handleSearch} noValidate className="max-w-2xl mx-auto">
+        <motion.form variants={heroItem} onSubmit={handleSearch} noValidate className="max-w-2xl mx-auto">
           {/* Phones: a search pill with a round button, and location as a lighter pill below.
               Desktop: one white bar (service | location | Search); the pill wrapper becomes `contents`
               so its children join that row and `order` places location between them. */}
@@ -366,20 +395,21 @@ const Hero = () => {
           {formError && (
             <p className="mt-3 text-sm text-red-200" role="alert">{formError}</p>
           )}
-        </form>
+        </motion.form>
 
-        <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-200">
+        <motion.ul variants={heroItem} className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-200">
           {trustPoints.map(({ icon: Icon, label }) => (
             <li key={label} className="flex items-center gap-1.5">
               <Icon className="h-4 w-4 !text-white" aria-hidden="true" />
               {label}
             </li>
           ))}
-        </ul>
-      </div>
+        </motion.ul>
+      </motion.div>
 
       <ChangeLocationModal isOpen={isLocationModalOpen} onClose={() => setIsLocationModalOpen(false)} />
     </section>
+    </MotionConfig>
   );
 };
 

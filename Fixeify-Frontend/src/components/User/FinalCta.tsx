@@ -23,7 +23,7 @@ const focusHeroSearch = () => {
 const FinalCta = () => {
   return (
     <section className="container mx-auto px-4 md:px-6 pb-12 md:pb-16">
-     <div className="relative overflow-hidden rounded-3xl bg-gray-900">
+     <div className="relative overflow-hidden rounded-3xl bg-neutral-900">
       <img
         src="/images/hero-1280.webp"
         srcSet="/images/hero-768.webp 768w, /images/hero-1280.webp 1280w, /images/hero-1833.webp 1833w"
